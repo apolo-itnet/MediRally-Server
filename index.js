@@ -18,6 +18,11 @@ mongoose.connect(process.env.MONGO_URI)
 const userRoutes = require("./Routes/userRoutes");
 app.use("/api", userRoutes);
 
+const campRoutes = require("./Routes/campRoutes");
+app.use("/api", campRoutes);
+
+
+// Default route
 app.get("/", (req, res) => {
   res.send("Server is running");
 });

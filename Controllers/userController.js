@@ -18,6 +18,7 @@ exports.saveUser = async (req, res) => {
   }
 };
 
+// Get all users
 exports.getAllUsers = async (req, res) => {
   try {
     const users = await User.find();
@@ -27,6 +28,7 @@ exports.getAllUsers = async (req, res) => {
   }
 };
 
+// Get users by email
 exports.getUsersByEmail = async (req, res) => {
   try {
     const { email } = req.params;
