@@ -2,7 +2,12 @@ const mongoose = require("mongoose");
 
 const campSchema = new mongoose.Schema({
   campName: String,
-  image: String,
+  images: [
+    {
+      url: String,
+      category: String,
+    },
+  ],
   fees: Number,
   eventDateTime: String,
   venue: String,
