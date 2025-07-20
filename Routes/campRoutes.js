@@ -6,6 +6,7 @@ const {
   getCampById,
   updateCamp,
   deleteCamp, } = require('../Controllers/CampController');
+const verifyJWT = require('../Middleware/verifyJWT');
 
 // POST /add-camp
 router.post('/add-camp', addCamp);
@@ -17,10 +18,10 @@ router.get('/available-camps', getAllCamps);
 router.get('/available-camps/:id', getCampById);
 
 // UPDATE camp by ID
-router.put('/available-camps/:id', updateCamp);
+router.put('/available-camps/:id', verifyJWT, updateCamp);
 
 // DELETE camp by ID
-router.delete('/available-camps/:id', deleteCamp);
+router.delete('/available-camps/:id', verifyJWT, deleteCamp);
 
 
 module.exports = router;
