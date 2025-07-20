@@ -16,7 +16,11 @@ const campSchema = new mongoose.Schema({
   duration: Number,
   description: String,
   participantCount: Number,
-  postedBy: String,
+  organizer: {
+    name: String,
+    email: String,
+    photo: String,
+  },
   createdAt: {
     type: Date,
     default: Date.now,

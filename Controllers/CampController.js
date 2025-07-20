@@ -2,27 +2,24 @@ const Camp = require('../Models/Camp');
 
 // Add a new camp
 const addCamp = async (req, res) => {
-  const { images, postedBy, ...restData } = req.body;
+  const { images, organizer, ...restData } = req.body;
 
   try {
-    // Validate image count
     if (!images || !Array.isArray(images) || images.length > 4) {
       return res.status(400).json({ message: "You can only upload up to 4 images per camp." });
     }
 
-    // Count existing images of this user
-    const userCamps = await Camp.find({ postedBy });
+    const userCamps = await Camp.find({ "organizer.email": organizer.email });
     const totalImages = userCamps.reduce((acc, camp) => acc + (camp.images?.length || 0), 0);
 
     if (totalImages + images.length > 5) {
       return res.status(400).json({ message: "Image upload limit exceeded. Max 5 images allowed per user." });
     }
 
-    // Save the new camp
     const newCamp = new Camp({
-      postedBy,
-      images, // expecting array of image URLs
-      ...restData, // save other camp info too
+      organizer,
+      images,
+      ...restData,
     });
 
     const result = await newCamp.save();
@@ -32,6 +29,7 @@ const addCamp = async (req, res) => {
     res.status(500).json({ message: "Camp creation failed", error: err.message });
   }
 };
+
 
 // Get all camps
 const getAllCamps = async (req, res) => {
