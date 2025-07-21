@@ -13,7 +13,7 @@ const addCamp = async (req, res) => {
     const totalImages = userCamps.reduce((acc, camp) => acc + (camp.images?.length || 0), 0);
 
     if (totalImages + images.length > 5) {
-      return res.status(400).json({ message: "Image upload limit exceeded. Max 5 images allowed per user." });
+      return res.status(400).json({ message: "Max 5 images allowed per user." });
     }
 
     const newCamp = new Camp({

@@ -21,6 +21,9 @@ app.use("/api", userRoutes);
 const campRoutes = require("./Routes/campRoutes");
 app.use("/api", campRoutes);
 
+const registerRoutes = require("./Routes/registerRoutes");
+app.use("/api", registerRoutes);
+
 
 // Default route
 app.get("/", (req, res) => {

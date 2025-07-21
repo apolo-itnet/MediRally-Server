@@ -8,19 +8,18 @@ const {
   deleteCamp, } = require('../Controllers/CampController');
 const verifyJWT = require('../Middleware/verifyJWT');
 
-// POST /add-camp
-router.post('/add-camp', addCamp);
 
-// GET all camps
+
+// Public route
 router.get('/available-camps', getAllCamps);
-
-// GET camp by ID
 router.get('/available-camps/:id', getCampById);
 
-// UPDATE camp by ID
+
+// Protected route
+router.post('/add-camp', verifyJWT, addCamp);
+
 router.put('/available-camps/:id', verifyJWT, updateCamp);
 
-// DELETE camp by ID
 router.delete('/available-camps/:id', verifyJWT, deleteCamp);
 
 
