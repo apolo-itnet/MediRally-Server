@@ -2,6 +2,7 @@ const Registration = require("../Models/Registration");
 const Camp = require("../Models/Camp");
 const User = require("../Models/User");
 
+
 const registerCamp = async (req, res) => {
   try {
     const {
@@ -34,5 +35,16 @@ const registerCamp = async (req, res) => {
   }
 };
 
-module.exports = { registerCamp };
+
+const getAllRegistrations = async (req, res) => {
+  try {
+    const all = await Registration.find({});
+    res.json(all);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch", error: error.message });
+  }
+};
+
+
+module.exports = { registerCamp, getAllRegistrations };
 
