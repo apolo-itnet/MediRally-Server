@@ -50,18 +50,18 @@ const getCampById = async (req, res) => {
 // Get a single camp by email
 const getCampsByOrganizer = async (req, res) => {
   try {
-    const { email } = req.params;
+    const email = req.params.email;
+    console.log("Fetching camps for:", email); // Debugging
+
     const camps = await Camp.find({ "organizer.email": email });
 
-    if (!camps.length) {
-      return res.status(200).json([]); // Return empty array instead of 404
-    }
-
     res.status(200).json(camps);
-  } catch (err) {
-    res.status(500).json({ message: "Error retrieving camps", error: err.message });
+  } catch (error) {
+    console.error("Error fetching camps:", error.message);
+    res.status(500).json({ message: error.message });
   }
 };
+
 
 // Update camp
 const updateCamp = async (req, res) => {
