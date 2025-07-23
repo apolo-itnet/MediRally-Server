@@ -1,11 +1,15 @@
 const express = require("express");
 const router = express.Router();
-const { registerCamp, getAllRegistrations } = require("../Controllers/registerController");
+const { registerCamp, getAllRegistrations, getAllRegistrationsByEmail, registerCampDelete } = require("../Controllers/registerController");
 const verifyJWT = require("../Middleware/verifyJWT");
 
 router.post("/register-camp", verifyJWT, registerCamp);
 
 router.get("/register-camp", verifyJWT,  getAllRegistrations);
+
+router.get("/register-camp/:email", verifyJWT, getAllRegistrationsByEmail);
+
+router.delete("/register-camp/:id", verifyJWT, registerCampDelete);
 
 
 module.exports = router;

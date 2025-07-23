@@ -45,6 +45,28 @@ const getAllRegistrations = async (req, res) => {
   }
 };
 
+// getAllRegistrationsByEmail
+const getAllRegistrationsByEmail = async (req, res) => {
+  try {
+    const { email } = req.params;
+    const all = await Registration.find({ "participant.email": email });
+    res.json(all);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch", error: error.message });
+  }
+}
 
-module.exports = { registerCamp, getAllRegistrations };
+// registerCamp delete
+const registerCampDelete = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deleted = await Registration.findByIdAndDelete(id);
+    res.json(deleted);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to delete", error: error.message });
+  }
+}
+
+
+module.exports = { registerCamp, getAllRegistrations, getAllRegistrationsByEmail, registerCampDelete };
 
