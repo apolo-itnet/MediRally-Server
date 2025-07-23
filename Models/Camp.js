@@ -12,6 +12,7 @@ const campSchema = new mongoose.Schema({
   eventDateTime: String,
   venue: String,
   doctorName: String,
+  doctorSpeciality: String,
   maxParticipants: Number,
   duration: Number,
   description: String,

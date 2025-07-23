@@ -15,8 +15,11 @@ router.get('/available-camps/:id', getCampById);
 
 // Protected route
 router.post('/add-camp', addCamp);
-router.get('/organizer-camps/:email', getCampsByOrganizer);
-router.put('/available-camps/:id', verifyJWT, updateCamp);
+router.get('/organizer-camps/:email', verifyJWT, getCampsByOrganizer);
+
+router.get('/update-camp/:id', verifyJWT, updateCamp);
+router.put('/update-camp/:id', verifyJWT, updateCamp);
+
 router.delete('/available-camps/:id', verifyJWT, deleteCamp);
 
 module.exports = router;

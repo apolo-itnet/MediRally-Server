@@ -36,14 +36,14 @@ const getAllCamps = async (req, res) => {
   }
 };
 
-// Get a single camp
+// Get single camp
 const getCampById = async (req, res) => {
+  const { id } = req.params;
   try {
-    const camp = await Camp.findById(req.params.id);
-    if (!camp) return res.status(404).json({ message: "Camp not found" });
-    res.json(camp);
-  } catch (err) {
-    res.status(500).json({ message: "Error retrieving camp", error: err.message });
+    const camp = await Camp.findById(id);
+    res.status(200).json(camp);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching camp" });
   }
 };
 
@@ -65,11 +65,12 @@ const getCampsByOrganizer = async (req, res) => {
 
 // Update camp
 const updateCamp = async (req, res) => {
+  const { id } = req.params;
   try {
-    const updated = await Camp.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    res.json(updated);
-  } catch (err) {
-    res.status(500).json({ message: "Failed to update", error: err.message });
+    const updated = await Camp.findByIdAndUpdate(id, req.body, { new: true });
+    res.status(200).json(updated);
+  } catch (error) {
+    res.status(500).json({ message: "Error updating camp" });
   }
 };
 
