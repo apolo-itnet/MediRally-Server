@@ -22,6 +22,10 @@ const campSchema = new mongoose.Schema({
     email: String,
     photo: String,
   },
+  organizerEmail: {
+    type: String,
+    required: true
+  },
   createdAt: {
     type: Date,
     default: Date.now,

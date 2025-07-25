@@ -12,7 +12,11 @@ const registerCamp = async (req, res) => {
       location,
       doctorName,
       participant,
+      paymentStatus,
+      confirmationStatus,
     } = req.body;
+
+    const organizerEmail = req.user.email;
 
     // 👉 Validate required fields
     if (!campId || !participant?.email) {
@@ -27,16 +31,19 @@ const registerCamp = async (req, res) => {
       location,
       doctorName,
       participant,
+      organizerEmail,
+      paymentStatus,
+      confirmationStatus,
     });
 
     const saved = await newRegistration.save();
 
-    // ✅ Step-1: Update participant count in the related camp
+    // ✅ Update participant count in the related camp
     await Camp.findByIdAndUpdate(campId, {
       $inc: { participantCount: 1 },
     });
 
-    // ✅ Step-2: Respond with success
+    // ✅ Respond with success
     res.status(201).json({
       message: "Camp joined successfully",
       insertedId: saved._id,
@@ -49,8 +56,6 @@ const registerCamp = async (req, res) => {
     });
   }
 };
-
-
 
 const getAllRegistrations = async (req, res) => {
   try {
@@ -72,16 +77,75 @@ const getAllRegistrationsByEmail = async (req, res) => {
   }
 }
 
+// Update confirmation status
+const updateConfirmation = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updated = await Registration.findByIdAndUpdate(id, {
+      confirmationStatus: "Confirmed",
+    });
+    res.status(200).json({ message: "Confirmation updated", modifiedCount: updated ? 1 : 0 });
+  } catch (error) {
+    res.status(500).json({ message: "Update failed", error: error.message });
+  }
+};
+
+//getOrganizerCamps
+const getOrganizerCamps = async (req, res) => {
+  try {
+    const { email } = req.params;
+    const camps = await Registration.find({ organizerEmail: email });
+    res.json(camps);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch", error: error.message });
+  }
+}
+
+// get registered users for an organizer
+const getRegisteredUsersForOrganizer = async (req, res) => {
+  try {
+    const { email } = req.params;
+
+    // Step 1: Find all camps posted by this organizer
+    const organizerCamps = await Camp.find({ organizerEmail: email });
+
+    // Step 2: Extract all camp IDs
+    const campIds = organizerCamps.map(camp => camp._id.toString());
+
+    // Step 3: Find all registrations where campId matches
+    const registrations = await Registration.find({
+      campId: { $in: campIds }
+    });
+
+    res.json(registrations);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch registrations", error: error.message });
+  }
+};
+
+
 // registerCamp delete
 const registerCampDelete = async (req, res) => {
   try {
     const { id } = req.params;
     const deleted = await Registration.findByIdAndDelete(id);
-    res.json(deleted);
+
+    if (deleted?.campId) {
+      await Camp.findByIdAndUpdate(deleted.campId, {
+        $inc: { participantCount: -1 },
+      });
+    }
+
+    if (deleted) {
+      return res.json({ deletedCount: 1 });
+    } else {
+      return res.json({ deletedCount: 0 });
+    }
   } catch (error) {
     res.status(500).json({ message: "Failed to delete", error: error.message });
   }
 }
+
 
 // Check if user already joined the camp
 const isUserAlreadyJoined = async (req, res) => {
@@ -107,5 +171,5 @@ const isUserAlreadyJoined = async (req, res) => {
 
 
 
-module.exports = { registerCamp, getAllRegistrations, getAllRegistrationsByEmail, registerCampDelete, isUserAlreadyJoined };
+module.exports = { registerCamp, getAllRegistrations, getAllRegistrationsByEmail, updateConfirmation, getOrganizerCamps, getRegisteredUsersForOrganizer, registerCampDelete, isUserAlreadyJoined };
 

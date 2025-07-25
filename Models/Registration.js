@@ -10,6 +10,7 @@ const registrationSchema = new mongoose.Schema({
   campFees: Number,
   location: String,
   doctorName: String,
+  organizerEmail: String,
   participant: {
     name: String,
     email: String,
@@ -17,6 +18,14 @@ const registrationSchema = new mongoose.Schema({
     phone: String,
     gender: String,
     emergencyContact: String,
+  },
+  paymentStatus: {
+    type: String,
+    default: "Unpaid",
+  },
+  confirmationStatus: {
+    type: String,
+    default: "Pending",
   },
   joinedAt: {
     type: Date,

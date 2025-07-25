@@ -13,6 +13,7 @@ const addCamp = async (req, res) => {
 
     const newCamp = new Camp({
       organizer,
+      organizerEmail: organizerData.email,
       images,
       ...restData,
     });
@@ -28,8 +29,8 @@ const addCamp = async (req, res) => {
 // Get all camps
 const getAllCamps = async (req, res) => {
   try {
-    const limit = parseInt(req.query.limit) || 0;  
-    const sortParam = req.query.sort || 'participantCount_desc';  
+    const limit = parseInt(req.query.limit) || 0;
+    const sortParam = req.query.sort || 'participantCount_desc';
     const [sortField, sortOrderStr] = sortParam.split('_');
     const sortOrder = sortOrderStr === 'desc' ? -1 : 1;
 
