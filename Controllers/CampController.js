@@ -25,16 +25,24 @@ const addCamp = async (req, res) => {
   }
 };
 
-
 // Get all camps
 const getAllCamps = async (req, res) => {
   try {
-    const camps = await Camp.find();
+    const limit = parseInt(req.query.limit) || 0;  
+    const sortParam = req.query.sort || 'participantCount_desc';  
+    const [sortField, sortOrderStr] = sortParam.split('_');
+    const sortOrder = sortOrderStr === 'desc' ? -1 : 1;
+
+    const camps = await Camp.find()
+      .sort({ [sortField]: sortOrder })
+      .limit(limit);
+
     res.json(camps);
   } catch (err) {
     res.status(500).json({ message: "Failed to fetch camps", error: err.message });
   }
 };
+
 
 // Get single camp
 const getCampById = async (req, res) => {
@@ -51,8 +59,6 @@ const getCampById = async (req, res) => {
 const getCampsByOrganizer = async (req, res) => {
   try {
     const email = req.params.email;
-    console.log("Fetching camps for:", email); // Debugging
-
     const camps = await Camp.find({ "organizer.email": email });
 
     res.status(200).json(camps);

@@ -9,7 +9,6 @@ const verifyJWT = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader?.startsWith("Bearer ")) {
-    console.log("No auth header");
     return res.status(401).send({ message: "Unauthorized - No auth header" });
   }
 
@@ -17,7 +16,6 @@ const verifyJWT = async (req, res, next) => {
 
   try {
     const decodedUser = await admin.auth().verifyIdToken(token);
-    console.log("Decoded User:", decodedUser);
     req.user = decodedUser;
     next();
   } catch (error) {

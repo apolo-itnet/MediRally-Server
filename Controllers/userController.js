@@ -38,3 +38,27 @@ exports.getUsersByEmail = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+// Update user by email
+exports.updateUserByEmail = async (req, res) => {
+  try {
+    const { email } = req.params;
+    console.log("Updating user:", email);
+    console.log("Payload:", req.body);
+
+    const updatedUser = await User.findOneAndUpdate(
+      { email },
+      req.body,
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.status(200).json(updatedUser);
+  } catch (error) {
+    console.error("Update error:", error.message);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};

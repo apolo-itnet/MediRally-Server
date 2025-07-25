@@ -14,10 +14,12 @@ const registerCamp = async (req, res) => {
       participant,
     } = req.body;
 
+    // 👉 Validate required fields
     if (!campId || !participant?.email) {
       return res.status(400).json({ message: "Required fields missing" });
     }
 
+    // 👉 Create new registration document
     const newRegistration = new Registration({
       campId,
       campName,
@@ -28,12 +30,26 @@ const registerCamp = async (req, res) => {
     });
 
     const saved = await newRegistration.save();
-    res.status(201).json({ insertedId: saved._id });
+
+    // ✅ Step-1: Update participant count in the related camp
+    await Camp.findByIdAndUpdate(campId, {
+      $inc: { participantCount: 1 },
+    });
+
+    // ✅ Step-2: Respond with success
+    res.status(201).json({
+      message: "Camp joined successfully",
+      insertedId: saved._id,
+    });
   } catch (error) {
     console.error("Register camp error:", error.message);
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({
+      message: "Failed to register camp",
+      error: error.message,
+    });
   }
 };
+
 
 
 const getAllRegistrations = async (req, res) => {
@@ -67,6 +83,29 @@ const registerCampDelete = async (req, res) => {
   }
 }
 
+// Check if user already joined the camp
+const isUserAlreadyJoined = async (req, res) => {
+  try {
+    const { campId } = req.params;
+    const { email } = req.query;
 
-module.exports = { registerCamp, getAllRegistrations, getAllRegistrationsByEmail, registerCampDelete };
+    if (!campId || !email) {
+      return res.status(400).json({ message: "Missing campId or email" });
+    }
+
+    const existing = await Registration.findOne({
+      campId,
+      "participant.email": email,
+    });
+
+    res.status(200).json({ joined: !!existing });
+  } catch (error) {
+    console.error("Check joined error:", error.message);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+
+
+module.exports = { registerCamp, getAllRegistrations, getAllRegistrationsByEmail, registerCampDelete, isUserAlreadyJoined };
 

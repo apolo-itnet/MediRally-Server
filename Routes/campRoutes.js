@@ -20,6 +20,6 @@ router.get('/organizer-camps/:email', verifyJWT, getCampsByOrganizer);
 router.get('/update-camp/:id', verifyJWT, updateCamp);
 router.put('/update-camp/:id', verifyJWT, updateCamp);
 
-router.delete('/available-camps/:id', verifyJWT, deleteCamp);
+router.delete('/delete-camps/:id', verifyJWT, deleteCamp);
 
 module.exports = router;
