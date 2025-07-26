@@ -74,12 +74,36 @@ const getCampsByOrganizer = async (req, res) => {
 const updateCamp = async (req, res) => {
   const { id } = req.params;
   try {
+    const existingCamp = await Camp.findById(id);
+    if (!existingCamp) {
+      return res.status(404).json({ message: "Camp not found" });
+    }
+
+    // Remove Mongo fields from existingCamp for comparison
+    const existingData = existingCamp.toObject();
+    delete existingData._id;
+    delete existingData.createdAt;
+    delete existingData.updatedAt;
+    delete existingData.__v;
+
+    const currentDataStr = JSON.stringify(existingData);
+    const incomingDataStr = JSON.stringify(req.body);
+
+    if (currentDataStr === incomingDataStr) {
+      return res.status(200).json({ message: "No changes detected." });
+    }
+
     const updated = await Camp.findByIdAndUpdate(id, req.body, { new: true });
-    res.status(200).json(updated);
+    res.status(200).json({
+      message: "Camp updated successfully.",
+      data: updated,
+    });
   } catch (error) {
+    console.error("Update error:", error);
     res.status(500).json({ message: "Error updating camp" });
   }
 };
+
 
 // Delete camp
 const deleteCamp = async (req, res) => {

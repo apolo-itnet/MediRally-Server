@@ -6,6 +6,7 @@ const campSchema = new mongoose.Schema({
     {
       url: String,
       category: String,
+      deleteUrl: String,
     },
   ],
   fees: Number,
