@@ -27,6 +27,9 @@ app.use("/api", registerRoutes);
 const feedbackRoutes = require("./Routes/feedbackRoutes");
 app.use("/api", feedbackRoutes);
 
+const paymentRoutes = require("./Routes/paymentRoutes");
+app.use("/api/payments", paymentRoutes);
+
 
 // Default route
 app.get("/", (req, res) => {
