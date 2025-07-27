@@ -1,24 +1,18 @@
-// routes/paymentRoutes.js
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const { createPaymentIntent, savePayment, getPaymentByEmail,  getAllPaidCampsByEmail } = require("../Controllers/paymentController");
+const verifyJWT = require("../Middleware/verifyJWT");
 
-// Route: Create payment intent
-router.post('/create-payment-intent', async (req, res) => {
-  const { price } = req.body;
-  const amount = parseInt(price * 100); // convert to cents
-  try {
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount,
-      currency: 'usd', // stripe supports USD globally
-      payment_method_types: ['card'],
-    });
-    res.send({
-      clientSecret: paymentIntent.client_secret,
-    });
-  } catch (err) {
-    res.status(500).send({ error: err.message });
-  }
-});
+router.post("/create-payment-intent", verifyJWT, createPaymentIntent);
+
+router.post("/save", verifyJWT, savePayment);
+
+// router.get("/payment-history", verifyJWT, getPaymentByEmail);
+
+router.get("/history/:email", verifyJWT, getPaymentByEmail);
+
+// paymentRoutes.js
+router.get("/is-paid/all/:email", verifyJWT, getAllPaidCampsByEmail);
+
 
 module.exports = router;
