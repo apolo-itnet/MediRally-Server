@@ -28,7 +28,13 @@ const feedbackSchema = new mongoose.Schema(
     },
     userPhoto: String,
     userName: String,
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    },
   },
+
+  { timestamps: true }
 
 );
 

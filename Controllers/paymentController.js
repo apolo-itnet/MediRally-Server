@@ -22,18 +22,33 @@ const createPaymentIntent = async (req, res) => {
   }
 };
 
-// 👉 Save Payment to DB
+// Save Payment to DB
 const savePayment = async (req, res) => {
   try {
     const paymentData = req.body;
     paymentData.paymentStatus = "Paid";
+
+    // 1. Save payment record
     const result = await Payment.create(paymentData);
+
+    // 2. Update Registration paymentStatus to "paid"
+    const registrationId = paymentData.registrationId;
+
+    if (registrationId) {
+      await Registration.findByIdAndUpdate(
+        registrationId,
+        { $set: { paymentStatus: "paid" } },
+        { new: true }
+      );
+    }
 
     res.status(201).json({ message: "Payment Saved Successfully", payment: result });
   } catch (error) {
+    console.error("Payment Save Error:", error.message);
     res.status(500).json({ message: "Payment Save Failed", error: error.message });
   }
 };
+
 
 
 // Get payment by email

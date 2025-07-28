@@ -34,7 +34,6 @@ const createFeedback = async (req, res) => {
   }
 };
 
-
 // GET Feedbacks by campId
 const getFeedbacksByCampId = async (req, res) => {
   try {
@@ -46,4 +45,15 @@ const getFeedbacksByCampId = async (req, res) => {
   }
 };
 
-module.exports = { createFeedback, getFeedbacksByCampId };
+// GET all feedbacks
+const getAllFeedbacks = async (req, res) => {
+  try {
+    const feedbacks = await Feedback.find({});
+    res.status(200).json(feedbacks);
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+
+module.exports = { createFeedback, getFeedbacksByCampId, getAllFeedbacks };

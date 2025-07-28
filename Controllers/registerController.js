@@ -39,10 +39,23 @@ const registerCamp = async (req, res) => {
 
     const saved = await newRegistration.save();
 
-    // ✅ Update participant count in the related camp
-    await Camp.findByIdAndUpdate(campId, {
-      $inc: { participantCount: 1 },
-    });
+    const camp = await Camp.findById(campId);
+
+    if (!camp) {
+      return res.status(404).json({ message: "Camp not found" });
+    }
+
+    if (camp.participantCount === null || camp.participantCount === undefined) {
+      // If participantCount is missing or null, set it to 1
+      await Camp.findByIdAndUpdate(campId, {
+        $set: { participantCount: 1 },
+      });
+    } else {
+      // Otherwise increment it by 1
+      await Camp.findByIdAndUpdate(campId, {
+        $inc: { participantCount: 1 },
+      });
+    }
 
     // ✅ Respond with success
     res.status(201).json({
@@ -179,8 +192,8 @@ const isUserAlreadyJoined = async (req, res) => {
 const getConfirmationStatus = async (req, res) => {
   try {
     const { email, campId } = req.params;
-    console.log("Received Email:", email);
-    console.log("Received CampID:", campId);
+    // console.log("Received Email:", email);
+    // console.log("Received CampID:", campId);
 
     const registration = await RegisteredCamp.findOne({
       "participant.email": email,
