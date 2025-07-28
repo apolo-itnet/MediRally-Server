@@ -3,7 +3,7 @@ const Camp = require('../Models/Camp');
 // Add a new camp
 const addCamp = async (req, res) => {
 
-  const { images, organizer, ...restData } = req.body;
+  const { images, organizer, organizerEmail, ...restData } = req.body;
 
   try {
     // ✅ Only validate per-camp image count (not total for user)
@@ -13,7 +13,7 @@ const addCamp = async (req, res) => {
 
     const newCamp = new Camp({
       organizer,
-      organizerEmail: organizerData.email,
+      organizerEmail,
       images,
       ...restData,
     });

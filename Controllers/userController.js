@@ -43,8 +43,6 @@ exports.getUsersByEmail = async (req, res) => {
 exports.updateUserByEmail = async (req, res) => {
   try {
     const { email } = req.params;
-    console.log("Updating user:", email);
-    console.log("Payload:", req.body);
 
     const updatedUser = await User.findOneAndUpdate(
       { email },

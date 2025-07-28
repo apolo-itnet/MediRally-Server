@@ -1,4 +1,5 @@
 const Registration = require("../Models/Registration");
+const RegisteredCamp = require("../Models/Registration");
 const Camp = require("../Models/Camp");
 const User = require("../Models/User");
 
@@ -81,10 +82,16 @@ const getAllRegistrationsByEmail = async (req, res) => {
 const updateConfirmation = async (req, res) => {
   try {
     const { id } = req.params;
-    const updated = await Registration.findByIdAndUpdate(id, {
-      confirmationStatus: "Confirmed",
+    const updated = await Registration.updateOne(
+      { _id: id },
+      { $set: { confirmationStatus: "Confirmed" } }
+    );
+
+    res.status(200).json({
+      message: "Confirmation updated",
+      modifiedCount: updated.modifiedCount,
     });
-    res.status(200).json({ message: "Confirmation updated", modifiedCount: updated ? 1 : 0 });
+
   } catch (error) {
     res.status(500).json({ message: "Update failed", error: error.message });
   }
@@ -169,7 +176,32 @@ const isUserAlreadyJoined = async (req, res) => {
   }
 };
 
+const getConfirmationStatus = async (req, res) => {
+  try {
+    const { email, campId } = req.params;
+    console.log("Received Email:", email);
+    console.log("Received CampID:", campId);
+
+    const registration = await RegisteredCamp.findOne({
+      "participant.email": email,
+      campId,
+    });
+
+    if (!registration) {
+      console.log("No registration found");
+      return res.status(404).json({ message: "Registration not found" });
+    }
+
+    res.json({ confirmationStatus: registration.confirmationStatus });
+  } catch (error) {
+    console.error("Error fetching confirmation status:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
 
 
-module.exports = { registerCamp, getAllRegistrations, getAllRegistrationsByEmail, updateConfirmation, getOrganizerCamps, getRegisteredUsersForOrganizer, registerCampDelete, isUserAlreadyJoined };
+
+
+
+module.exports = { registerCamp, getAllRegistrations, getAllRegistrationsByEmail, updateConfirmation, getOrganizerCamps, getRegisteredUsersForOrganizer, registerCampDelete, isUserAlreadyJoined, getConfirmationStatus };
 

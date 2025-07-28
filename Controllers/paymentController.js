@@ -7,7 +7,7 @@ const Camp = require("../Models/Camp");
 const createPaymentIntent = async (req, res) => {
   const { price } = req.body;
 
-  const amount = parseInt(price * 100); // convert to cents
+  const amount = parseInt(price * 100);
 
   try {
     const paymentIntent = await stripe.paymentIntents.create({
@@ -26,6 +26,7 @@ const createPaymentIntent = async (req, res) => {
 const savePayment = async (req, res) => {
   try {
     const paymentData = req.body;
+    paymentData.paymentStatus = "Paid";
     const result = await Payment.create(paymentData);
 
     res.status(201).json({ message: "Payment Saved Successfully", payment: result });
@@ -38,11 +39,9 @@ const savePayment = async (req, res) => {
 // Get payment by email
 const getPaymentByEmail = async (req, res) => {
   const email = req.params.email;
-  console.log("Requested email:", email);
 
   try {
     const payments = await Payment.find({ participantEmail: email });
-    console.log("Found payments count:", payments.length);
     res.json(payments);
   } catch (err) {
     console.error(err);
@@ -53,11 +52,7 @@ const getPaymentByEmail = async (req, res) => {
 // get all payment by email
 const getAllPaidCampsByEmail = async (req, res) => {
   const { email } = req.params;
-  console.log("Received email:", email);
-
   const payments = await Payment.find({ participantEmail: email });
-  console.log("Matched payments:", payments);
-
   const paidCampIds = payments.map(p => p.campId);
   res.send(paidCampIds);
 };
@@ -68,7 +63,7 @@ const getPaidConfirmedCampsByOrganizer = async (req, res) => {
     const organizerEmail = req.params.email;
 
     // Step 1: Organizer's camps
-    const organizerCamps = await Camp.find({ organizerEmail }); 
+    const organizerCamps = await Camp.find({ organizerEmail });
     const campIds = organizerCamps.map(camp => camp._id);
 
     // Step 2: Registrations of those camps
@@ -84,11 +79,6 @@ const getPaidConfirmedCampsByOrganizer = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
-
-
-
-
-
 
 
 module.exports = { createPaymentIntent, savePayment, getPaymentByEmail, getAllPaidCampsByEmail, getPaidConfirmedCampsByOrganizer };
