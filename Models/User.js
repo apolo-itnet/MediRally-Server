@@ -5,13 +5,13 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
   photo: { type: String, required: true },
   role: { type: String, default: "user" },
-  gender: { type: String, required: true },
-  birthDate: { type: Date, required: true },
-  phone: { type: String, required: true },
-  location: { type: String, required: true },
-  city: { type: String, required: true },
-  zip: { type: String, required: true },
-  country: { type: String, required: true },
+  gender: { type: String},
+  birthDate: { type: Date},
+  phone: { type: String },
+  location: { type: String },
+  city: { type: String },
+  zip: { type: String},
+  country: { type: String},
 
 }, { timestamps: true });
 

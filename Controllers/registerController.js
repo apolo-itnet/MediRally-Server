@@ -192,8 +192,6 @@ const isUserAlreadyJoined = async (req, res) => {
 const getConfirmationStatus = async (req, res) => {
   try {
     const { email, campId } = req.params;
-    // console.log("Received Email:", email);
-    // console.log("Received CampID:", campId);
 
     const registration = await RegisteredCamp.findOne({
       "participant.email": email,
@@ -201,7 +199,6 @@ const getConfirmationStatus = async (req, res) => {
     });
 
     if (!registration) {
-      console.log("No registration found");
       return res.status(404).json({ message: "Registration not found" });
     }
 
